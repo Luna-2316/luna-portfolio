@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { achievements, certifications } from '../data/portfolio';
+import { achievements, certifications, skillBadges } from '../data/portfolio';
 import { EASE, SectionHeading, Tilt } from './fx';
 import { RailButtons } from './Rail';
 
@@ -94,6 +94,21 @@ export default function Achievements() {
             ))}
           </div>
           <RailButtons rail={rail} />
+        </div>
+      </div>
+
+      <div className="mt-14">
+        <div className="gutter mb-5">
+          <h3 className="font-sans text-lg font-semibold text-bone sm:text-2xl">IBM Skill Badges <span className="text-mist">· {skillBadges.length}</span></h3>
+          <p className="mt-1 text-sm text-mist">Digital skill badges earned through IBM SkillsBuild.</p>
+        </div>
+        <div className="gutter grid gap-4 sm:grid-cols-2">
+          {skillBadges.map((badge) => (
+            <article key={badge.name} className="flex items-center gap-4 rounded-xl bg-ink-2 p-4 ring-1 ring-white/10">
+              <img src={badge.image} alt={badge.name + ' badge'} loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-contain bg-white p-1" />
+              <div><p className="text-sm font-semibold leading-snug text-bone">{badge.name}</p><p className="mt-2 text-xs text-mist">IBM SkillsBuild · Skill Badge</p></div>
+            </article>
+          ))}
         </div>
       </div>
     </>

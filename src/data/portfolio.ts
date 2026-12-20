@@ -107,11 +107,23 @@ export const achievements: Achievement[] = [
 ];
 export type Certification = { issuer: string; name: string; link: string; issued?: string; kind?: string };
 export const certifications: Certification[] = [
-  { issuer: 'IBM SkillsBuild', name: 'Generative AI in Action', link: '', issued: '20 Dec 2026', kind: 'Digital Credential' },
-  { issuer: 'IBM SkillsBuild', name: 'Data Fundamentals', link: '', issued: '18 Dec 2026', kind: 'Skill Credential' },
-  { issuer: 'IBM SkillsBuild', name: 'Build an AI Agent', link: '', issued: '15 Dec 2026', kind: 'Digital Credential' },
-  { issuer: 'IBM SkillsBuild', name: 'Generative AI Essentials: Using LLMs to Work with Data', link: '', issued: '24 Feb 2026', kind: 'Digital Credential' },
-  { issuer: 'IBM SkillsBuild', name: 'Getting Started with Data', link: '', issued: '22 Dec 2025', kind: 'Digital Credential' },
+  { issuer: 'IBM SkillsBuild', name: 'Generative AI in Action', link: '/assets/credentials/GenAI_completion_certificate.pdf', issued: '20 Dec 2026', kind: 'Digital Credential' },
+  { issuer: 'IBM SkillsBuild', name: 'Data Fundamentals', link: '/assets/credentials/Data_Fundamentals_Completion_Certificate.pdf', issued: '18 Dec 2026', kind: 'Skill Credential' },
+  { issuer: 'IBM SkillsBuild', name: 'Build an AI Agent', link: '/assets/credentials/Build_an_AI_Agent_Completion_Certficate.pdf', issued: '15 Dec 2026', kind: 'Digital Credential' },
+  { issuer: 'IBM SkillsBuild', name: 'Generative AI Essentials: Using LLMs to Work with Data', link: '/assets/credentials/GenAI_Prompt_to_Production_Completion_Certificate.pdf', issued: '24 Feb 2026', kind: 'Digital Credential' },
+  { issuer: 'IBM SkillsBuild', name: 'Getting Started with Data', link: '/assets/credentials/Getting_Started_with_Data_Completion_Certificate.pdf', issued: '22 Dec 2025', kind: 'Digital Credential' },
+  { issuer: 'IBM SkillsBuild', name: 'Data Analytics & Business Intelligence Lab', link: '/assets/credentials/Data_Analytics_Business Intelligence_Lab_Completion_Certificate.pdf', kind: 'Completion Certificate' },
+  { issuer: 'IBM SkillsBuild', name: 'Data Pathway', link: '/assets/credentials/Data_Pathway_Completion_Certificate.pdf', kind: 'Completion Certificate' },
+  { issuer: 'IBM SkillsBuild', name: 'Generative AI: From Prompt to Production', link: '/assets/credentials/GenAI_Prompt_to_Production_Completion_Certificate.pdf', kind: 'Completion Certificate' },
+];
+export const skillBadges = [
+  { name: 'Supercharge Your Data Analytics with Generative AI', image: '/assets/credentials/Supercharge Your Data Analytics with Generative AI.png' },
+  { name: 'Use Generative AI for Software Development', image: '/assets/credentials/Use Generative AI for Software Development.png' },
+  { name: 'Getting Started with Data', image: '/assets/credentials/getting-started-with-data.webp' },
+  { name: 'Generative AI in Action', image: '/assets/credentials/generative-ai-in-action.webp' },
+  { name: 'Generative AI Essentials: Using LLMs to Work with Data', image: '/assets/credentials/generative-ai-essentials-llms-data.webp' },
+  { name: 'Build an AI Agent', image: '/assets/credentials/build-an-ai-agent.webp' },
+  { name: 'Data Fundamentals', image: '/assets/credentials/data-fundamentals.webp' },
 ];
 export type Skill = { name: string; mono: string; note?: string };
 export type SkillCategory = { id: string; title: string; subtitle: string; skills: Skill[] };
