@@ -18,6 +18,7 @@ import Achievements from './components/Achievements';
 import ResumeSection from './components/ResumeViewer';
 import FinalCTA from './components/FinalCTA';
 import ProfileExperience from './components/ProfileExperience';
+import PagePointerGlow from './components/PagePointerGlow';
 import { EASE } from './components/fx';
 
 // Overlays are only needed on demand — split them out of the first load.
@@ -66,6 +67,11 @@ function Series() {
 
   const pickProfile = useCallback(
     (id: ProfileId) => {
+      // Close any profile-specific overlay before swapping the page tree.
+      setPlaying(false);
+      setProject(null);
+      setResumeOpen(false);
+      setToast(null);
       setProfileId(id);
       try {
         sessionStorage.setItem(STORAGE_KEY, id);
@@ -73,12 +79,12 @@ function Series() {
         /* storage unavailable — profile simply won't persist */
       }
       if (stage !== 'home') {
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         setStage('home');
       } else {
         const p = viewerProfiles.find((v) => v.id === id)!;
         setToast(`Now watching as ${p.name} — ${p.blurb.toLowerCase()}`);
-        scrollTo(0, { offset: 0 });
+        scrollTo(0, { offset: 0, immediate: true });
       }
     },
     [stage, scrollTo],
@@ -114,8 +120,10 @@ function Series() {
         {stage === 'profiles' && <ProfileSelector key="profiles" onPick={pickProfile} />}
       </AnimatePresence>
 
+      {stage === 'home' && profileId !== 'sushmita' && <PagePointerGlow profileId={profileId} />}
+
       {stage === 'home' && (
-        <motion.div initial={{ opacity: 0, scale: 1.01, filter: 'blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.8, ease: EASE }}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, ease: EASE }}>
           {profileId === 'sushmita' ? (
             <>
               <Navbar order={order} profileId={profileId} onSwitch={pickProfile} />

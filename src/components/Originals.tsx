@@ -1,18 +1,19 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { useLayoutEffect, useRef } from 'react';
+import { motion, useMotionValue } from 'framer-motion';
 import { profile, projects, type Project } from '../data/portfolio';
-import { useDesktop, useReducedMotionPref } from '../hooks/useMedia';
+import { useDesktop } from '../hooks/useMedia';
 import { EASE, RevealText } from './fx';
 import ProjectCard from './ProjectCard';
 
 /**
  * ORIGINALS — on desktop the section pins and scrolls sideways like a title sequence.
- * On touch / small screens / reduced motion it becomes a native swipe rail.
+ * On touch-sized screens it becomes a native horizontal swipe rail.
  */
 export default function Originals({ onOpen }: { onOpen: (p: Project) => void }) {
   const desktop = useDesktop();
-  const reduced = useReducedMotionPref();
-  return desktop && !reduced ? <PinnedOriginals onOpen={onOpen} /> : <RailOriginals onOpen={onOpen} />;
+  // On desktop, vertical wheel/trackpad scrolling drives the pinned horizontal sequence.
+  // On touch-sized viewports, keep a native horizontal swipe rail.
+  return desktop ? <PinnedOriginals onOpen={onOpen} /> : <RailOriginals onOpen={onOpen} />;
 }
 
 function Intro() {
@@ -48,37 +49,73 @@ function Outro() {
 
 function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const [dist, setDist] = useState(0);
-  const distMV = useMotionValue(0);
+  const x = useMotionValue(0);
+  const progress = useMotionValue(0);
+  const distanceRef = useRef(0);
 
   useLayoutEffect(() => {
-    const measure = () => {
-      if (!track.current) return;
-      const d = Math.max(0, track.current.scrollWidth - window.innerWidth);
-      setDist(d);
-      distMV.set(d);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (track.current) ro.observe(track.current);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [distMV]);
+    let disposed = false;
+    let measureFrame = 0;
 
-  const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] });
-  const raw = useTransform([scrollYProgress, distMV], ([p, d]: number[]) => -p * d);
-  const x = useSpring(raw, { stiffness: 120, damping: 30, mass: 0.4 });
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
+    const updateFromScroll = () => {
+      const section = wrap.current;
+      const viewportEl = viewport.current;
+      if (!section || !viewportEl) return;
+
+      // The wrapper's extra height is exactly the horizontal travel distance.
+      // While its top moves from 0 to -distance, the sticky viewport stays pinned.
+      const distance = distanceRef.current;
+      const top = section.getBoundingClientRect().top;
+      const p = distance > 0 ? Math.min(1, Math.max(0, -top / distance)) : 0;
+      x.set(-p * distance);
+      progress.set(p);
+    };
+
+    const measure = () => {
+      if (disposed) return;
+      const section = wrap.current;
+      const viewportEl = viewport.current;
+      const trackEl = track.current;
+      if (!section || !viewportEl || !trackEl) return;
+
+      const viewportWidth = viewportEl.clientWidth || document.documentElement.clientWidth;
+      const viewportHeight = viewportEl.clientHeight || window.innerHeight;
+      const distance = Math.max(0, trackEl.scrollWidth - viewportWidth);
+      distanceRef.current = distance;
+      section.style.height = `${viewportHeight + distance}px`;
+      updateFromScroll();
+    };
+
+    const scheduleMeasure = () => {
+      cancelAnimationFrame(measureFrame);
+      measureFrame = requestAnimationFrame(measure);
+    };
+
+    // Measure after layout and again if fonts/images/content or viewport dimensions change.
+    measure();
+    const observer = new ResizeObserver(scheduleMeasure);
+    if (track.current) observer.observe(track.current);
+    if (viewport.current) observer.observe(viewport.current);
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    window.addEventListener('scroll', updateFromScroll, { passive: true });
+    document.fonts?.ready.then(scheduleMeasure).catch(() => undefined);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(measureFrame);
+      observer.disconnect();
+      window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('scroll', updateFromScroll);
+    };
+  }, [progress, x]);
 
   return (
-    <div ref={wrap} style={{ height: `calc(100vh + ${dist}px)` }} className="relative">
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+    <div ref={wrap} style={{ height: '100vh' }} className="relative">
+      <div ref={viewport} className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_50%,rgba(229,19,43,0.10),transparent_70%)]" />
-        <motion.div ref={track} style={{ x }} className="gutter relative flex items-center gap-8 pr-[12vw]" data-cursor="drag">
+        <motion.div ref={track} style={{ x }} className="gutter relative flex w-max max-w-none items-center gap-8 pr-[12vw]" data-cursor="drag">
           <Intro />
           {projects.map((p, i) => (
             <ProjectCard key={p.id} project={p} index={i} onOpen={() => onOpen(p)} />
@@ -88,7 +125,7 @@ function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
         <div className="gutter absolute inset-x-0 bottom-8 flex items-center gap-4">
           <span className="text-[10px] font-bold tracking-[0.3em] text-smoke">ORIGINALS</span>
           <div className="h-[2px] flex-1 overflow-hidden rounded bg-white/10">
-            <motion.div className="h-full origin-left bg-crimson" style={{ scaleX: bar }} />
+            <motion.div className="h-full origin-left bg-crimson" style={{ scaleX: progress }} />
           </div>
         </div>
       </div>
